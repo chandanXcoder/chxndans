@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { nav, site, type NavItem, type NavLink } from "@/lib/content";
 import Button, { Arrow } from "./ui/Button";
+import MusicToggle from "./MusicToggle";
 
 function Chevron({ open }: { open?: boolean }) {
   return (
@@ -190,32 +191,35 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-4 lg:flex">
-            <span className="hidden items-center gap-2 text-sm text-muted xl:flex">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          <div className="flex items-center gap-2 lg:gap-4">
+            <MusicToggle />
+            <div className="hidden items-center gap-4 lg:flex">
+              <span className="hidden items-center gap-2 text-sm text-muted xl:flex">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                Available for work
               </span>
-              Available for work
-            </span>
-            <Button href="/contact" className="py-3! text-[15px]!">
-              Let&apos;s talk
-            </Button>
-          </div>
+              <Button href="/contact" className="py-3! text-[15px]!">
+                Let&apos;s talk
+              </Button>
+            </div>
 
-          <button
-            onClick={() => (open ? close() : setOpen(true))}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            className="relative grid h-12 w-12 place-items-center rounded-full bg-surface lg:hidden"
-          >
-            <span
-              className={`absolute h-px w-5 bg-fg transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-1"}`}
-            />
-            <span
-              className={`absolute h-px w-5 bg-fg transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-1"}`}
-            />
-          </button>
+            <button
+              onClick={() => (open ? close() : setOpen(true))}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              className="relative grid h-12 w-12 place-items-center rounded-full bg-surface lg:hidden"
+            >
+              <span
+                className={`absolute h-px w-5 bg-fg transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-1"}`}
+              />
+              <span
+                className={`absolute h-px w-5 bg-fg transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-1"}`}
+              />
+            </button>
+          </div>
         </div>
       </header>
 

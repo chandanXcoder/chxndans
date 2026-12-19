@@ -589,3 +589,37 @@ html.has-custom-cursor * {
 html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
   cursor: text !important;
 }
+
+/* navbar music toggle: equaliser bars */
+.eq-bar {
+  height: 100%;
+  transform: scaleY(0.25);
+  transition: transform 0.3s ease;
+}
+.eq-bar.is-playing {
+  animation: eq 1s ease-in-out infinite;
+}
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  25% { transform: scaleY(1); }
+  50% { transform: scaleY(0.5); }
+  75% { transform: scaleY(0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar.is-playing {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
+/* hero scroll cue: a short line that keeps dropping down its track */
+.hero-scroll-dot {
+  animation: hero-scroll 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes hero-scroll {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-dot { animation: none; }
+}

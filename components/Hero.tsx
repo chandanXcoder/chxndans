@@ -56,6 +56,13 @@ export default function Hero() {
             { scale: 1.2, duration: 1.8, ease: "power3.out" },
             0.2,
           )
+          .fromTo(
+            ".hero-underline path",
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" },
+            1.1,
+          )
+          .from(".hero-scroll", { opacity: 0, duration: 0.8 }, 1.6)
           // yPercent (not y) so the hover parallax below can own x/y
           .from(".hero-chip", { yPercent: 40, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.9);
 
@@ -69,7 +76,7 @@ export default function Hero() {
         gsap.utils.toArray<SVGElement>(".hero-logo").forEach((el, i) => {
           wave
             .to(el, { fill: el.dataset.brand, y: -4, duration: 0.3, ease: "power2.out" }, i * 0.12)
-            .to(el, { fill: "rgba(13,14,16,0.35)", y: 0, duration: 0.5, ease: "power2.in", clearProps: "fill,transform" }, i * 0.12 + 0.45);
+            .to(el, { fill: "rgba(13,14,16,0.55)", y: 0, duration: 0.5, ease: "power2.in", clearProps: "fill,transform" }, i * 0.12 + 0.45);
         });
       });
 
@@ -162,10 +169,37 @@ export default function Hero() {
 
           <h1 className="font-display text-[12.5vw] font-medium leading-[0.95] tracking-[-0.04em] sm:text-[9vw] lg:text-[4.6rem] xl:text-[5.9rem]">
             {hero.lines.map((line, i) => (
-              <span key={line} className="hero-line block overflow-hidden pb-[0.08em]">
+              <span
+                key={line}
+                // last line gets extra room below so the underline isn't clipped by the reveal mask
+                className={`hero-line block overflow-hidden ${i === hero.lines.length - 1 ? "-mb-[0.12em] pb-[0.2em]" : "pb-[0.08em]"}`}
+              >
                 <span className={`block ${i > 0 ? "text-muted" : ""}`}>
                   {line}
-                  {i === hero.lines.length - 1 && <span className="text-accent"> {hero.accent}</span>}
+                  {i === hero.lines.length - 1 && (
+                    <>
+                      {" "}
+                      <span className="relative inline-block text-fg">
+                        {hero.accent}
+                        <svg
+                          aria-hidden
+                          viewBox="0 0 200 20"
+                          preserveAspectRatio="none"
+                          className="hero-underline pointer-events-none absolute -bottom-[0.1em] left-[-2%] h-[0.22em] w-[96%] overflow-visible"
+                        >
+                          <path
+                            d="M3 14 C 45 5, 110 3, 197 9"
+                            pathLength={1}
+                            fill="none"
+                            stroke="var(--glow)"
+                            strokeWidth="7"
+                            strokeLinecap="round"
+                            strokeDasharray="1"
+                          />
+                        </svg>
+                      </span>
+                    </>
+                  )}
                 </span>
               </span>
             ))}
@@ -190,7 +224,7 @@ export default function Hero() {
                     role="img"
                     aria-label={icon.title}
                     data-brand={icon.color}
-                    className="hero-logo h-5 w-5 fill-fg/35 sm:h-6 sm:w-6 transition-[fill,transform] duration-300 group-hover/logo:-translate-y-0.5 group-hover/logo:fill-(--brand)"
+                    className="hero-logo h-5 w-5 fill-fg/55 sm:h-6 sm:w-6 transition-[fill,transform] duration-300 group-hover/logo:-translate-y-0.5 group-hover/logo:fill-(--brand)"
                     style={{ "--brand": icon.color } as React.CSSProperties}
                   >
                     <title>{icon.title}</title>
@@ -238,7 +272,7 @@ export default function Hero() {
               </div>
               <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium ring-1 ring-white/25 backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
                 Available
@@ -246,13 +280,13 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="hero-chip absolute top-8 -left-4 rounded-2xl bg-bg/95 px-4 py-3 shadow-[0_18px_40px_-16px_rgba(13,14,16,0.35)] ring-1 ring-black/5 backdrop-blur sm:-left-10">
+          <div className="hero-chip absolute top-8 left-3 rounded-2xl bg-bg/95 px-4 py-3 shadow-[0_18px_40px_-16px_rgba(13,14,16,0.35)] ring-1 ring-black/5 backdrop-blur sm:-left-10">
             <p className="font-display text-lg leading-none font-semibold sm:text-xl">
               <span className="text-[#e62b1e]">TEDx</span> Co-host
             </p>
             <p className="mt-1 text-xs text-muted">Invertis University</p>
           </div>
-          <div className="hero-chip absolute top-[60%] -right-4 sm:top-[42%] flex items-center gap-3 rounded-2xl bg-bg/95 py-2.5 pr-4 pl-2.5 shadow-[0_18px_40px_-16px_rgba(13,14,16,0.35)] ring-1 ring-black/5 backdrop-blur sm:-right-10">
+          <div className="hero-chip absolute top-[60%] right-3 sm:top-[42%] flex items-center gap-3 rounded-2xl bg-bg/95 py-2.5 pr-4 pl-2.5 shadow-[0_18px_40px_-16px_rgba(13,14,16,0.35)] ring-1 ring-black/5 backdrop-blur sm:-right-10">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface">
               <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill={techIcons.flutter.color} aria-hidden>
                 <path d={techIcons.flutter.path} />
@@ -264,6 +298,16 @@ export default function Hero() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div
+        aria-hidden
+        className="hero-scroll pointer-events-none absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] tracking-[0.2em] text-muted uppercase lg:flex"
+      >
+        Scroll
+        <span className="relative h-10 w-px overflow-hidden bg-line">
+          <span className="hero-scroll-dot absolute inset-x-0 top-0 h-1/2 bg-fg" />
+        </span>
       </div>
     </section>
   );
