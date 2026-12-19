@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const SRC = "/music/lofi.mp3";
+const SRC = "/music/background.mp3";
 const VOLUME = 0.35;
 
 // Navbar button that plays/pauses a looping background track.
@@ -70,15 +70,23 @@ export default function MusicToggle() {
         title={playing ? "Pause music" : "Play music"}
         className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-surface transition-colors hover:bg-surface-2"
       >
-        <span className="flex h-4 items-end gap-[3px]" aria-hidden>
-          {[0, 1, 2, 3].map((i) => (
-            <span
-              key={i}
-              className={`eq-bar w-[3px] origin-bottom rounded-full bg-fg ${playing ? "is-playing" : ""}`}
-              style={{ animationDelay: `${i * -0.25}s` }}
-            />
-          ))}
-        </span>
+        {playing ? (
+          // playing: bouncing equaliser bars
+          <span className="flex h-4 items-end gap-[3px]" aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className="eq-bar is-playing w-[3px] origin-bottom rounded-full bg-fg"
+                style={{ animationDelay: `${i * -0.25}s` }}
+              />
+            ))}
+          </span>
+        ) : (
+          // paused: a music note, so the button reads as "music" at a glance
+          <svg viewBox="0 0 24 24" className="h-5 w-5 fill-fg" aria-hidden>
+            <path d="M9 17.5a3.5 3.5 0 1 1-2-3.16V5.6a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 3.1V15.5a3.5 3.5 0 1 1-2-3.16V7.28l-8 2V17.5Z" />
+          </svg>
+        )}
       </button>
     </>
   );
