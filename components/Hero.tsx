@@ -243,13 +243,12 @@ export default function Hero() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 px-2.5 pt-4.5 pb-4">
-              <div className="min-w-0">
-                <p className="font-display text-[21px] leading-tight font-medium tracking-tight sm:text-2xl">{site.fullName}</p>
-                <p className="text-sm text-muted">Full-stack developer · {site.location}</p>
-              </div>
+            {/* phones: the badge shares the name's row so the line below gets the full width */}
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-2.5 pt-4.5 pb-4">
+              <p className="font-display text-[21px] leading-tight font-medium tracking-tight sm:text-2xl">{site.fullName}</p>
+              <p className="col-span-2 row-start-2 text-sm text-muted sm:col-span-1">Full-stack developer · {site.location}</p>
               {site.available && (
-                <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium">
+                <span className="col-start-2 row-start-1 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium sm:row-span-2">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />

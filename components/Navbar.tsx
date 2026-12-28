@@ -225,7 +225,7 @@ export default function Navbar() {
 
       {/* full-screen mobile menu with expandable sections */}
       <div
-        className={`fixed inset-0 z-40 flex flex-col overflow-y-auto bg-page px-2 pt-22 pb-6 transition-[opacity,visibility] duration-500 lg:hidden ${
+        className={`fixed inset-0 z-40 flex flex-col overflow-y-auto bg-page px-2 pt-22 pb-28 transition-[opacity,visibility] duration-500 lg:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >

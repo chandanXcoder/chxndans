@@ -3,6 +3,7 @@ import { Outfit } from "next/font/google";
 import { Suspense } from "react";
 import SmoothScroll from "@/components/SmoothScroll";
 import Navbar from "@/components/Navbar";
+import TabBar from "@/components/TabBar";
 import Footer from "@/components/Footer";
 import SiteOnly from "@/components/SiteOnly";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ScrollProgress />
             <Cursor />
             <Navbar />
+            <TabBar />
           </SiteOnly>
         </Suspense>
         <div className="grain" aria-hidden />

@@ -12,7 +12,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="overflow-hidden pt-8 pb-8 md:pt-12">
+    <footer className="overflow-hidden pt-8 pb-28 md:pt-12 lg:pb-8">
       <div className="container-x">
         <p className="mb-10 flex items-center gap-3 text-lg md:mb-14">
           <span className="h-2 w-2 rounded-full bg-fg" />
