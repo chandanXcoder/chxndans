@@ -118,6 +118,9 @@ Vercel can't write files, so messages and bookings are stored in Supabase there.
    `.env.local` itself is never deployed.
 4. Redeploy.
 
+If Supabase is unreachable (free projects pause when unused), form submissions are emailed with a
+"[Not saved]" subject instead of being lost. Restore the project from the Supabase dashboard.
+
 To copy existing local data into Supabase, put the two Supabase vars in `.env.local` and run
 `node --env-file=.env.local scripts/import-data.mjs`.
 

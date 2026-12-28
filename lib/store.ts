@@ -62,7 +62,15 @@ const sbKey =
   process.env.storage_SUPABASE_SERVICE_ROLE_KEY ||
   process.env.storage_SUPABASE_SECRET_KEY;
 const db: SupabaseClient | null =
-  sbUrl && sbKey ? createClient(sbUrl, sbKey, { auth: { persistSession: false } }) : null;
+  sbUrl && sbKey
+    ? createClient(sbUrl, sbKey, {
+        auth: { persistSession: false },
+        // Fail fast when the project is paused or down (the built-in retries take ~8s):
+        // forms then fall back to email and the booking page still opens quickly.
+        db: { retry: false },
+        global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(6000) }) },
+      })
+    : null;
 
 if (!db && process.env.VERCEL) {
   console.error("[store] Supabase env vars missing: Vercel can't write files, so form submissions will fail.");

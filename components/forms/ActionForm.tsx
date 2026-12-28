@@ -98,7 +98,7 @@ function Inner({ action, submitLabel, success, children, onReset }: Props & { on
       <div className="flex flex-col items-start gap-5 rounded-3xl border border-line bg-surface p-8 md:p-10" role="status">
         <span className="grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-2xl text-white">✓</span>
         <h3 className="font-display text-3xl font-medium tracking-tight">{success.title}</h3>
-        <p className="max-w-md leading-relaxed text-muted">{success.text}</p>
+        <p className="max-w-md leading-relaxed text-muted">{state.text ?? success.text}</p>
         <button
           type="button"
           onClick={onReset}

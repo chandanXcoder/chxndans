@@ -5,11 +5,12 @@ import { contact, services, site } from "@/lib/content";
 import { notify } from "@/lib/notify";
 import { after } from "next/server";
 
-export type FormState = { ok: boolean; error?: string } | null;
+// `text` replaces the form's default thank-you text.
+export type FormState = { ok: boolean; error?: string; text?: string } | null;
 
 const text = (d: FormData, key: string, max = 200) => String(d.get(key) ?? "").trim().slice(0, max);
-// A storage failure (database down, missing table, read-only disk) becomes a friendly form error
-// instead of crashing the page.
+// A storage failure (database down, missing table, read-only disk) falls back to email, so the lead
+// still arrives. Only if that fails too does the visitor see this error.
 const SAVE_ERROR = `Sorry, something went wrong on our side. Please try again, or email ${site.email}.`;
 async function save<T>(run: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false }> {
   try {
@@ -18,6 +19,17 @@ async function save<T>(run: () => Promise<T>): Promise<{ ok: true; value: T } | 
     console.error("[actions] save failed:", e);
     return { ok: false };
   }
+}
+
+type Alert = Parameters<typeof notify>[0];
+
+// Saved: email in the background. Not saved: the email is the only copy, so wait for it.
+async function deliver(saved: boolean, alert: Alert, unsavedText?: string): Promise<FormState> {
+  if (saved) {
+    after(() => notify(alert));
+    return { ok: true };
+  }
+  return (await notify({ ...alert, unsaved: true })) ? { ok: true, text: unsavedText } : { ok: false, error: SAVE_ERROR };
 }
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -45,16 +57,12 @@ export async function sendMessage(_: FormState, d: FormData): Promise<FormState>
       items.push({ ...newRecord(), status: "new", ...p, type, budget, message });
     }),
   );
-  if (!saved.ok) return { ok: false, error: SAVE_ERROR };
-  after(() =>
-    notify({
-      subject: `New message from ${p.name}`,
-      fields: [["Name", p.name], ["Email", p.email], ["Phone", p.phone], ["Type", type], ["Budget", budget], ["Message", message]],
-      replyTo: p.email,
-      adminPath: "/admin/messages",
-    }),
-  );
-  return { ok: true };
+  return deliver(saved.ok, {
+    subject: `New message from ${p.name}`,
+    fields: [["Name", p.name], ["Email", p.email], ["Phone", p.phone], ["Type", type], ["Budget", budget], ["Message", message]],
+    replyTo: p.email,
+    adminPath: "/admin/messages",
+  });
 }
 
 export async function bookCall(_: FormState, d: FormData): Promise<FormState> {
@@ -81,19 +89,18 @@ export async function bookCall(_: FormState, d: FormData): Promise<FormState> {
       return true;
     }),
   );
-  if (!saved.ok) return { ok: false, error: SAVE_ERROR };
-  const booked = saved.value;
-  if (booked) {
-    after(() =>
-      notify({
-        subject: `Call booked: ${date} ${time} IST - ${p.name}`,
-        fields: [["Name", p.name], ["Email", p.email], ["Phone", p.phone], ["When", `${date} ${time} IST`], ["Topic", topic]],
-        replyTo: p.email,
-        adminPath: "/admin/bookings",
-      }),
-    );
-  }
-  return booked ? { ok: true } : { ok: false, error: "That slot was just booked. Please pick another one." };
+  if (saved.ok && !saved.value) return { ok: false, error: "That slot was just booked. Please pick another one." };
+  return deliver(
+    saved.ok,
+    {
+      subject: `Call booked: ${date} ${time} IST - ${p.name}`,
+      fields: [["Name", p.name], ["Email", p.email], ["Phone", p.phone], ["When", `${date} ${time} IST`], ["Topic", topic]],
+      replyTo: p.email,
+      adminPath: "/admin/bookings",
+    },
+    // the slot couldn't be checked or reserved, so don't promise it
+    "I've got your request. I'll check the slot and confirm it by email or WhatsApp shortly.",
+  );
 }
 
 export async function bookProject(_: FormState, d: FormData): Promise<FormState> {
@@ -118,24 +125,20 @@ export async function bookProject(_: FormState, d: FormData): Promise<FormState>
       items.push(booking);
     }),
   );
-  if (!saved.ok) return { ok: false, error: SAVE_ERROR };
-  after(() =>
-    notify({
-      subject: `Project request: ${booking.service} - ${p.name}`,
-      fields: [
-        ["Name", p.name],
-        ["Email", p.email],
-        ["Phone", p.phone],
-        ["Service", booking.service],
-        ["Budget", booking.budget],
-        ["Timeline", booking.timeline],
-        ["Details", details],
-      ],
-      replyTo: p.email,
-      adminPath: "/admin/bookings",
-    }),
-  );
-  return { ok: true };
+  return deliver(saved.ok, {
+    subject: `Project request: ${booking.service} - ${p.name}`,
+    fields: [
+      ["Name", p.name],
+      ["Email", p.email],
+      ["Phone", p.phone],
+      ["Service", booking.service],
+      ["Budget", booking.budget],
+      ["Timeline", booking.timeline],
+      ["Details", details],
+    ],
+    replyTo: p.email,
+    adminPath: "/admin/bookings",
+  });
 }
 
 // Only accept values from the known option lists.

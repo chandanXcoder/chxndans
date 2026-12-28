@@ -7,6 +7,7 @@ export const site = {
   // portrait; avatar is a head-and-shoulders crop of it
   photo: "/chandan-portrait.webp",
   avatar: "/chandan-face.webp",
+  cutout: "/chandan-cutout.webp", // same portrait, transparent background (hero card)
   role: "Full-Stack Web & Mobile Developer",
   email: "chaandanverma@gmail.com",
   phone: "+91 81030 77970",

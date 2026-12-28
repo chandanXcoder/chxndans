@@ -46,16 +46,9 @@ export default function Hero() {
             { scale: 0.6, opacity: 0, duration: 2, ease: "power2.out" },
             0,
           )
-          .from(
-            ".hero-photo",
-            { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4 },
-            0.2,
-          )
-          .from(
-            ".hero-photo img",
-            { scale: 1.2, duration: 1.8, ease: "power3.out" },
-            0.2,
-          )
+          .from(".hero-frame", { y: 48, opacity: 0, duration: 1.2 }, 0.2)
+          // the portrait rises out of the panel; its wrapper clips everything below
+          .from(".hero-cut img", { yPercent: 60, opacity: 0, duration: 1.4 }, 0.45)
           .fromTo(
             ".hero-underline path",
             { strokeDashoffset: 1 },
@@ -63,13 +56,12 @@ export default function Hero() {
             1.1,
           )
           .from(".hero-scroll", { opacity: 0, duration: 0.8 }, 1.6)
-          // yPercent (not y) so the hover parallax below can own x/y
-          .from(".hero-chip", { yPercent: 40, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.9);
+          .from(".hero-fact", { y: 16, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.9);
 
-        // scroll: the portrait card eases back and the photo drifts inside its frame
+        // scroll: the portrait card eases back and the portrait sinks slightly into its panel
         const st = { trigger: ref.current, start: "top top", end: "bottom top", scrub: true };
         gsap.to(".hero-card", { yPercent: -6, scale: 0.94, ease: "none", scrollTrigger: st });
-        gsap.fromTo(".hero-photo-inner", { yPercent: 0 }, { yPercent: 8, ease: "none", scrollTrigger: st });
+        gsap.fromTo(".hero-cut-inner", { yPercent: 0 }, { yPercent: 6, ease: "none", scrollTrigger: st });
 
         // stack logos light up in their brand colour, one after another
         const wave = gsap.timeline({ repeat: -1, repeatDelay: 1.6, delay: 2 });
@@ -80,56 +72,40 @@ export default function Hero() {
         });
       });
 
-      // portrait hover: 3D tilt, light glare, photo + chip parallax (mouse/trackpad only)
+      // portrait hover: 3D tilt, portrait + ring parallax (mouse/trackpad only)
       mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
         const card = ref.current!.querySelector<HTMLElement>(".hero-card")!;
-        const glare = card.querySelector<HTMLElement>(".hero-glare")!;
         gsap.set(card, { transformPerspective: 1000 });
 
         const ease = { duration: 0.7, ease: "power3" };
         const tiltX = gsap.quickTo(card, "rotationX", ease);
         const tiltY = gsap.quickTo(card, "rotationY", ease);
-        const imgX = gsap.quickTo(".hero-photo-inner", "x", ease);
-        const imgY = gsap.quickTo(".hero-photo-inner", "y", ease);
-        const chips = gsap.utils.toArray<HTMLElement>(".hero-chip").map((el, i) => ({
-          x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3" }),
-          y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3" }),
-          depth: i % 2 ? -28 : 36, // chips float off the card in opposite directions
-        }));
+        // the portrait only moves vertically: its sleeve is cropped at the photo's right edge
+        const cutY = gsap.quickTo(".hero-cut-inner", "y", ease);
+        const ringX = gsap.quickTo(".hero-rings", "x", ease);
+        const ringY = gsap.quickTo(".hero-rings", "y", ease);
 
         const onMove = (e: MouseEvent) => {
           const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width; // 0 … 1
-          const py = (e.clientY - r.top) / r.height;
-          const nx = px - 0.5;
-          const ny = py - 0.5;
-          tiltY(nx * 14);
-          tiltX(-ny * 12);
-          imgX(-nx * 18);
-          imgY(-ny * 18);
-          chips.forEach((c) => {
-            c.x(nx * c.depth);
-            c.y(ny * c.depth);
-          });
-          glare.style.setProperty("--gx", `${px * 100}%`);
-          glare.style.setProperty("--gy", `${py * 100}%`);
+          const nx = (e.clientX - r.left) / r.width - 0.5; // -0.5 … 0.5
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          tiltY(nx * 10);
+          tiltX(-ny * 8);
+          cutY(-ny * 12);
+          ringX(nx * 24);
+          ringY(ny * 24);
         };
         const onEnter = (e: MouseEvent) => {
           onMove(e);
-          gsap.to(".hero-photo img", { scale: 1.08, duration: 0.8, ease: "power3" });
-          gsap.to(glare, { opacity: 1, duration: 0.4 });
+          gsap.to(".hero-cut img", { scale: 1.025, duration: 0.8, ease: "power3" });
         };
         const onLeave = () => {
           tiltX(0);
           tiltY(0);
-          imgX(0);
-          imgY(0);
-          chips.forEach((c) => {
-            c.x(0);
-            c.y(0);
-          });
-          gsap.to(".hero-photo img", { scale: 1, duration: 0.8, ease: "power3" });
-          gsap.to(glare, { opacity: 0, duration: 0.5 });
+          cutY(0);
+          ringX(0);
+          ringY(0);
+          gsap.to(".hero-cut img", { scale: 1, duration: 0.8, ease: "power3" });
         };
 
         card.addEventListener("mousemove", onMove);
@@ -236,65 +212,69 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* framed portrait: one name plate inside, two proof chips outside */}
+        {/* portrait card: the cut-out rises above its panel, name and highlights sit below the photo */}
         <div className="hero-card relative mx-auto w-full max-w-[400px] sm:max-w-[420px] lg:mr-0 lg:max-w-[440px] xl:max-w-[480px]">
-          <div aria-hidden className="absolute -inset-8 rounded-[3rem] bg-glow/50 blur-3xl" />
-          <div aria-hidden className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] border border-line sm:translate-x-5 sm:translate-y-5" />
-
-          <div className="hero-photo relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-surface shadow-[0_40px_80px_-32px_rgba(13,14,16,0.45)] ring-1 ring-black/10">
-            {/* oversized so the hover/scroll parallax never shows the frame's edge */}
-            <div className="hero-photo-inner absolute -inset-[6%]">
-              <Image
-                src={site.photo}
-                alt="Chandan Verma"
-                fill
-                preload
-                sizes="(min-width: 1024px) 520px, 460px"
-                className="object-cover object-[50%_18%]"
-              />
-            </div>
-            {/* soft light that follows the cursor across the photo */}
-            <div
-              aria-hidden
-              className="hero-glare pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light"
-              style={{
-                background:
-                  "radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.75), rgba(255,255,255,0) 55%)",
-              }}
-            />
-            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white">
-              <div className="min-w-0">
-                <p className="font-display text-xl leading-tight font-medium sm:text-2xl">{site.fullName}</p>
-                <p className="mt-0.5 truncate text-sm text-white/75">
-                  Full-stack developer<span className="hidden sm:inline"> · {site.location}</span>
-                </p>
+          <div className="hero-frame relative mt-21 rounded-[2.25rem] bg-bg p-3 shadow-[0_44px_80px_-36px_rgba(13,14,16,0.4)] ring-1 ring-black/[0.07]">
+            <div className="relative">
+              <div className="relative aspect-[456/392] overflow-hidden rounded-[1.6rem] bg-[linear-gradient(165deg,#e6eef7,var(--glow)_45%,#94b6d9)]">
+                <div aria-hidden className="absolute top-[42%] left-[52%] aspect-square w-[124%] -translate-1/2">
+                  <div
+                    className="hero-rings h-full w-full rounded-full"
+                    style={{
+                      background:
+                        "radial-gradient(closest-side, rgba(255,255,255,0.55) 46%, rgba(255,255,255,0.3) 46.4% 71%, rgba(255,255,255,0.14) 71.4% 99.5%, transparent)",
+                    }}
+                  />
+                </div>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium ring-1 ring-white/25 backdrop-blur-md">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                </span>
-                Available
-              </span>
+              {/* taller than the panel so only the head sticks out; sides and bottom stay clipped */}
+              <div className="hero-cut pointer-events-none absolute inset-x-0 -top-[23%] bottom-0 overflow-hidden rounded-b-[1.6rem]">
+                <div className="hero-cut-inner absolute inset-0">
+                  <Image
+                    src={site.cutout}
+                    alt={site.fullName}
+                    width={1086}
+                    height={1448}
+                    preload
+                    sizes="(min-width: 1280px) 456px, 416px"
+                    className="absolute -top-[6%] left-0 h-auto w-full origin-bottom"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="hero-chip absolute top-8 left-3 rounded-2xl bg-bg/95 px-4 py-3 shadow-[0_18px_40px_-16px_rgba(13,14,16,0.35)] ring-1 ring-black/5 backdrop-blur sm:-left-10">
-            <p className="font-display text-lg leading-none font-semibold sm:text-xl">
-              <span className="text-[#e62b1e]">TEDx</span> Co-host
-            </p>
-            <p className="mt-1 text-xs text-muted">Invertis University</p>
-          </div>
-          <div className="hero-chip absolute top-[60%] right-3 sm:top-[42%] flex items-center gap-3 rounded-2xl bg-bg/95 py-2.5 pr-4 pl-2.5 shadow-[0_18px_40px_-16px_rgba(13,14,16,0.35)] ring-1 ring-black/5 backdrop-blur sm:-right-10">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface">
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill={techIcons.flutter.color} aria-hidden>
-                <path d={techIcons.flutter.path} />
-              </svg>
-            </span>
-            <div>
-              <p className="font-display text-sm leading-tight font-semibold">Invertis Mess</p>
-              <p className="text-xs text-muted">Live on Google Play</p>
+            <div className="flex items-center justify-between gap-3 px-2.5 pt-4.5 pb-4">
+              <div className="min-w-0">
+                <p className="font-display text-[21px] leading-tight font-medium tracking-tight sm:text-2xl">{site.fullName}</p>
+                <p className="text-sm text-muted">Full-stack developer · {site.location}</p>
+              </div>
+              {site.available && (
+                <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  Available
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="hero-fact rounded-[1.25rem] bg-surface px-3 py-3 sm:px-3.5">
+                <p className="font-display text-[15px] font-semibold sm:text-base">
+                  <span className="text-[#e62b1e]">TEDx</span> Co-host
+                </p>
+                <p className="text-[13px] text-muted">Invertis University</p>
+              </div>
+              <div className="hero-fact rounded-[1.25rem] bg-surface px-3 py-3 sm:px-3.5">
+                <p className="flex items-center gap-1.5 font-display text-[15px] font-semibold sm:text-base">
+                  <svg viewBox="0 0 24 24" className="h-[15px] w-[15px] shrink-0" fill={techIcons.flutter.color} aria-hidden>
+                    <path d={techIcons.flutter.path} />
+                  </svg>
+                  Invertis Mess
+                </p>
+                <p className="text-[13px] text-muted">Live on Google Play</p>
+              </div>
             </div>
           </div>
         </div>
