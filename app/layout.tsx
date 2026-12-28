@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import SmoothScroll from "@/components/SmoothScroll";
 import Navbar from "@/components/Navbar";
 import TabBar from "@/components/TabBar";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import Footer from "@/components/Footer";
 import SiteOnly from "@/components/SiteOnly";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Cursor />
             <Navbar />
             <TabBar />
+            <WhatsAppButton />
           </SiteOnly>
         </Suspense>
         <div className="grain" aria-hidden />

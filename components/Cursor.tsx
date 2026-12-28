@@ -68,6 +68,8 @@ export default function Cursor() {
     const onOver = (e: PointerEvent) => {
       const t = e.target as Element | null;
       if (!t || !t.closest) return setState("idle");
+      // the ring inverts colours, so it hides over elements that must keep theirs
+      if (t.closest("[data-cursor-hide]")) return setState("input");
       const withText = t.closest<HTMLElement>("[data-cursor-text]");
       if (withText) return setState("text", withText.dataset.cursorText ?? "");
       if (t.closest(TEXT_INPUT)) return setState("input");
